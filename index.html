@@ -17,6 +17,22 @@
 .head code { font: 500 14px var(--mono); color: var(--c); }
 .head p { flex-basis: 100%; margin: 4px 0 0; color: var(--body); }
 </style>
+<style>
+.build-note {
+  position: fixed; z-index: 21; right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom)); width: min(344px, calc(100% - 32px));
+  padding: 15px 18px 16px; border: 1px solid var(--line); border-left: 2px solid var(--c-active);
+  border-radius: 5px; background: rgba(13, 17, 24, .97); color: var(--ink);
+  box-shadow: 0 8px 28px #0004; animation: note-in .25s ease-out;
+}
+body:has(.totop.show) .build-note { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 56px); }
+.build-note code { color: var(--c-active); font: 600 12px var(--mono); letter-spacing: .06em; }
+.build-note strong { display: block; margin: 6px 0 3px; font-size: 17px; }
+.build-note p { color: var(--body); margin: 0; font-size: 14px; line-height: 1.65; }
+.build-note button { position: absolute; right: 0; top: 0; width: 44px; height: 44px; background: none; border: none; color: var(--muted); font: 600 14px var(--mono); cursor: pointer; }
+.build-note button:is(:hover,:focus-visible) { color: var(--c-active); }
+@keyframes note-in { from { opacity: 0; transform: translateY(8px); } }
+</style>
 </head>
 <body>
 <div class="topbar" data-component="topbar"><div class="stage"></div></div>
@@ -407,6 +423,14 @@
     <div class="tide-meta"><span>© 2026 Shaw</span><a href="https://github.com/ShawVentus">GitHub</a><a href="#top">回到顶部 ↑</a></div>
   </footer>
 </main>
+<aside class="build-note" aria-label="系统通知" hidden>
+  <div role="status">
+    <code>[ SYSTEM ]</code>
+    <strong>主页持续更新中</strong>
+    <p>部分项目详情仍在完善，更多内容陆续上线。</p>
+  </div>
+  <button type="button" aria-label="关闭通知">[×]</button>
+</aside>
 
 <script src="components/core.js"></script>
 <script src="components/scene-stars.js?v=2"></script>
@@ -434,7 +458,7 @@
   // greet by the visitor's own clock
   { const h = new Date().getHours(), hi = h < 5 ? "夜深了" : h < 11 ? "早上好" : h < 13 ? "中午好" : h < 18 ? "下午好" : h < 23 ? "晚上好" : "夜深了";
     const m = document.querySelector(".game-msg"); m.innerHTML = m.innerHTML.replace("你好", hi); }
-  const game = HC.spaceGame(opening);
+  const game = HC.spaceGame(opening, { onStart: () => { document.querySelector(".build-note").hidden = true; } });
   document.querySelectorAll(".xa-tab").forEach((tab) => tab.addEventListener("click", () => {
     document.querySelectorAll(".xa").forEach((xa) => { const on = xa === tab.parentElement; xa.toggleAttribute("data-open", on); xa.querySelector(".xa-tab").setAttribute("aria-expanded", String(on)); });
   }));
@@ -480,6 +504,43 @@
   HC.navSpy([["#me", "#me"], ["#exp", "#exp"], ["#skills", "#skills"], ["#work", "portfolio.html"]]);
   HC.motion.start();
 }
+</script>
+<script>
+(() => {
+  const note = document.querySelector(".build-note");
+  const key = "shaw.build-note.v1";
+  try { if (sessionStorage.getItem(key)) return; } catch {}
+  let remaining = 6000, started, timer;
+  function closeNote() {
+    clearTimeout(timer);
+    note.hidden = true;
+    document.removeEventListener("visibilitychange", update);
+  }
+  function update() {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+      remaining -= performance.now() - started;
+    }
+    if (document.hidden || note.hidden || note.matches(":focus-within") ||
+        (matchMedia("(hover:hover)").matches && note.matches(":hover"))) return;
+    started = performance.now();
+    timer = setTimeout(closeNote, remaining);
+  }
+  function show() {
+    if (document.hidden) return;
+    document.removeEventListener("visibilitychange", show);
+    note.hidden = false;
+    try { sessionStorage.setItem(key, "1"); } catch {}
+    note.querySelector("button").addEventListener("click", closeNote);
+    for (const event of ["pointerenter", "pointerleave", "focusin", "focusout"]) note.addEventListener(event, update);
+    document.addEventListener("visibilitychange", update);
+    window.addEventListener("pagehide", closeNote, { once: true });
+    update();
+  }
+  if (document.hidden) document.addEventListener("visibilitychange", show);
+  else show();
+})();
 </script>
 </body>
 </html>
