@@ -61,6 +61,16 @@
   .game-hud u { text-decoration: none; color: var(--muted); }
   .game-hud .gh-w, .game-hud .gh-s { color: var(--ink); } .game-hud .gh-h { color: #FF8FB3; } .game-hud .gh-x { color: #4FE39A; } .game-hud .gh-b { color: #FF5A5A; } .game-hud .gh-m { color: var(--faint); }
   @media (max-width: 620px) { .game-hud { left: 12px; font-size: 12px; } .game-hud i { margin-right: 9px; } }
+  .pause-trigger, .pause-menu button { cursor:pointer; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:0 14px; min-height:44px; font:600 14px var(--sans); }
+  .pause-trigger { position:absolute; top:64px; right:16px; z-index:4; }
+  .pause-trigger span { color:var(--muted); font:12px var(--mono); }
+  .pause-menu:not([hidden]) { display:grid; position:absolute; inset:0; padding-top:42px; z-index:5; place-content:center; justify-items:center; gap:12px; background:rgba(8,11,17,.82); color:var(--ink); }
+  .pause-menu strong { font-size:24px; }
+  .pause-menu span { color:var(--body); font-size:13px; }
+  .pause-menu div { display:flex; gap:12px; }
+  .pause-menu [data-resume], .opening button:is(:hover,:focus-visible) { border-color:var(--c-active); color:var(--c-active); }
+  .game-hud { right:132px; }
+  @media (max-width:620px) { .pause-trigger { right:8px; padding:0 9px; } .pause-trigger span { display:none; } .game-hud { right:82px; } }
   </style>
   <section class="opening" data-component="opening-stars" aria-label="开屏小游戏">
     <div class="stage"></div>
@@ -68,9 +78,16 @@
       <div class="game-ui">
         <p class="game-msg">你好，这里是 Shaw。<br>这里有一个只用左右键的无尽射击游戏。</p>
         <button class="game-start" type="button"><kbd>空格</kbd><span>起飞<small>← → / 鼠标移动 · 自动开火 · 穿过闸门选择强化</small></span></button>
+        <span class="game-hint">按 Esc 或 P 暂停 / 继续，也可点击右上角「暂停」</span>
       </div>
     </div>
     <p class="game-hud" hidden></p>
+    <button type="button" class="pause-trigger" hidden aria-keyshortcuts="Escape P">Ⅱ 暂停 <span>Esc</span></button>
+    <div class="pause-menu" hidden role="group" aria-label="游戏已暂停">
+      <strong role="status">游戏已暂停</strong>
+      <span>按 Esc 或 P 继续，退出将结束本局</span>
+      <div><button type="button" data-resume>继续游戏</button><button type="button" data-quit>退出本局</button></div>
+    </div>
   </section>
 
   <style>
@@ -403,7 +420,7 @@
 <script src="components/ux.js"></script>
 <script src="components/zones.js"></script>
 <script src="components/stat-icons.js"></script>
-<script src="components/game.js"></script>
+<script src="components/game.js?v=pause1"></script>
 <script src="components/askterm.js"></script>
 <script src="components/skills-lab.js?v=shaw2"></script>
 <script>

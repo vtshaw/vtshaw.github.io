@@ -1,7 +1,7 @@
 /* game.js — the one playable thing on the homepage: an endless ASCII shooter in the opening strip.
    The whole game is played with LEFT and RIGHT (← → / A D, the mouse, or a finger). Nothing else is ever
    pressed: the ship fires by itself, picks things up by itself, and even choosing an upgrade is done by
-   steering. Space only starts a run; P pauses, M toggles sound, Esc leaves — none of them is needed to play.
+   steering. Space only starts a run; Esc or P toggles pause, M toggles sound — none of them is needed to play.
 
    The loop
      - Things fall, the ship shoots them. Everything destroyed leaves experience (·). Enough of it and the
@@ -73,6 +73,9 @@
     host.append(cv);
     const g = cv.getContext("2d");
     const ui = host.querySelector(".game-ui"), msg = host.querySelector(".game-msg"), hud = host.querySelector(".game-hud");
+    const trigger = host.querySelector(".pause-trigger"), menu = host.querySelector(".pause-menu");
+    const resume = menu.querySelector("[data-resume]");
+    let pausedAt = 0;
     const toast = document.createElement("p"); toast.className = "game-toast"; toast.setAttribute("role", "status"); host.append(toast);
     let W = 0, H = 0, dpr = 1, state = "idle", raf = 0, last = 0, onScreen = true, dragX = null, mouseX = null, overAt = 0;
     let t = 0, wave = 1, waveEnd = WAVE, score = 0, kills = 0, best = 0, bestWave = 0, hp = 3, maxHp = 3, shield = false, safe = 0;
@@ -117,6 +120,8 @@
     const build = () => UPS.filter(([id]) => L(id)).map(([id, name]) => name + " " + L(id)).join(" · ");
 
     function start() {
+      if (state === "run") return;
+      trigger.hidden = false;
       state = "run"; t = 0; wave = 1; waveEnd = WAVE; score = 0; kills = 0; hp = maxHp = 3; shield = false; safe = 0;
       xp = 0; need = 12; plv = 1; overT = 0; pending = 0; gates = null; gateWait = 0; lv = {}; event = null;
       rockIn = 1.2; foeIn = 2; beeIn = 0; combo = 0; comboT = 0; shake = 0; freeze = 0; flash = 0; paused = false;
@@ -128,6 +133,7 @@
       last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
     }
     function over() {
+      trigger.hidden = true;
       state = "over"; overAt = performance.now();
       const record = score > best;
       if (record) best = score; bestWave = Math.max(bestWave, wave);
@@ -137,6 +143,7 @@
       ui.hidden = false;
     }
     function leave() {
+      menu.hidden = trigger.hidden = true;
       state = "idle"; paused = false; cancelAnimationFrame(raf); raf = 0; foes = []; shots = []; bullets = []; gems = []; drops = []; missiles = []; zaps = []; sparks = []; floats = []; debris = []; ring = null; banner = null; gates = null;
       toast.classList.remove("show"); host.classList.remove("playing", "paused"); hud.hidden = true; ui.hidden = false;
       setMsg(host.dataset.idle); draw(); onLeave();
@@ -144,7 +151,17 @@
     function pause(on) {
       if (state !== "run" || paused === on) return;
       paused = on; host.classList.toggle("paused", on); keys.l = keys.r = false;
-      if (on) { cancelAnimationFrame(raf); raf = 0; draw(); } else { last = 0; raf = requestAnimationFrame(frame); }
+      dragX = mouseX = null;
+      trigger.hidden = on;
+      menu.hidden = !on;
+      if (on) {
+        pausedAt = performance.now();
+        cancelAnimationFrame(raf); raf = 0;
+        toast.classList.remove("show");
+      } else {
+        comboT += performance.now() - pausedAt;
+        last = 0; raf = requestAnimationFrame(frame);
+      }
     }
 
     /* ---------- waves, events, bosses ---------- */
@@ -552,30 +569,38 @@
         g.textAlign = "left"; HC.font(g, 11, 500); g.fillStyle = fade(p.muted, 0.8); const b = build(); if (b) g.fillText(b, 24, 100);
         let by = b ? 118 : 100; const sn = synNames(); if (sn) { g.fillStyle = fade(K.gold, 0.85); g.fillText("协同　" + sn, 24, by); by += 18; g.fillStyle = fade(p.muted, 0.8); }
         if (L("bomb")) g.fillText("应急炸弹　" + (bombT > 0 ? Math.ceil(bombT) + "s" : "READY"), 24, by);
-        g.textAlign = "right"; let x = W - 24;
+        g.textAlign = "right"; const legendY = W < 900 ? 123 : 80;
+        let x = W - (W < 900 ? 24 : 154);
         for (const [ch, label, col] of [["?", "强化", K.gold], ["♥", "修复", K.heal], ["●", "敌弹", K.bullet], ["◆", "经验", K.xp]]) {
-          HC.font(g, 11, 500); g.fillStyle = fade(p.muted, 0.8); g.fillText(label, x, 80); x -= g.measureText(label).width + 6;
-          HC.font(g, 12, 800); g.fillStyle = col; g.fillText(ch, x, 80); x -= g.measureText(ch).width + 16;
+          HC.font(g, 11, 500); g.fillStyle = fade(p.muted, 0.8); g.fillText(label, x, legendY); x -= g.measureText(label).width + 6;
+          HC.font(g, 12, 800); g.fillStyle = col; g.fillText(ch, x, legendY); x -= g.measureText(ch).width + 16;
         }
         g.textAlign = "center";
       }
       if (flash > 0 && !HC.reduce) { g.fillStyle = `rgba(255,255,255,${Math.min(0.22, flash * 0.6)})`; g.fillRect(-20, -20, W + 40, H + 40); }
-      if (paused) { g.fillStyle = "rgba(10,13,18,.6)"; g.fillRect(0, 0, W, H); HC.font(g, 26, 800); g.fillStyle = p.ink; g.fillText("P A U S E D", W / 2, H / 2 - 8); HC.font(g, 13, 600); g.fillStyle = p.active; g.fillText("P 继续", W / 2, H / 2 + 22); }
     }
 
     // input: Space starts or restarts while the strip is on screen and nothing editable has focus. Playing needs only left and right.
     const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(el.tagName));
     addEventListener("keydown", (e) => {
+      if (state === "run" && !e.ctrlKey && !e.metaKey && !e.altKey && (e.code === "Escape" || e.code === "KeyP") &&
+          (host.contains(e.target) || (onScreen && !typing(e.target)))) {
+        e.preventDefault();
+        if (!e.repeat) {
+          pause(!paused);
+          if (paused) resume.focus({ preventScroll: true });
+        }
+        return;
+      }
       if (typing(e.target) && e.target !== host.querySelector(".game-start")) return;
       if (e.target.closest && e.target.closest(".game-grip")) return;
       const side = /^(ArrowLeft|KeyA)$/.test(e.code) ? "l" : /^(ArrowRight|KeyD)$/.test(e.code) ? "r" : "";
       if (e.code === "Space" && (onScreen || state === "run")) {
         e.preventDefault();
         if (state !== "run" && !e.repeat && (state === "idle" || performance.now() - overAt > 500)) start();
-      } else if (e.code === "Escape" && state !== "idle") leave();
-      else if (e.code === "KeyP" && state === "run") pause(!paused);
+      } else if (e.code === "Escape" && state === "over") leave();
       else if (e.code === "KeyM" && state !== "idle") { sound = !sound; try { localStorage.setItem(SKEY, sound ? "1" : "0"); } catch (err) { /* private mode */ } say("音效 " + (sound ? "ON" : "OFF")); beep(520, 0.08, "triangle", 0.06); }
-      else if (state === "run" && side) { if (paused && onScreen) pause(false); keys[side] = true; e.preventDefault(); }
+      else if (state === "run" && !paused && side) { keys[side] = true; e.preventDefault(); }
     });
     addEventListener("keyup", (e) => {
       if (/^(ArrowLeft|KeyA)$/.test(e.code)) keys.l = false;
@@ -583,8 +608,13 @@
     });
     addEventListener("blur", () => { keys.l = keys.r = false; pause(true); });
     host.querySelector(".game-start").addEventListener("click", (e) => { e.preventDefault(); if (state !== "run") start(); });
-    const onField = (e) => !e.target.closest(".game-grip");
-    host.addEventListener("pointerdown", (e) => { if (paused && onField(e)) { pause(false); return; } if (state === "run" && e.pointerType !== "mouse" && onField(e)) dragX = e.clientX - host.getBoundingClientRect().left; });
+    trigger.addEventListener("click", () => { pause(true); resume.focus({ preventScroll: true }); });
+    resume.addEventListener("click", () => pause(false));
+    menu.querySelector("[data-quit]").addEventListener("click", () => {
+      leave(); host.querySelector(".game-start").focus({ preventScroll: true });
+    });
+    const onField = (e) => !e.target.closest(".game-grip, button, .pause-menu");
+    host.addEventListener("pointerdown", (e) => { if (paused) return; if (state === "run" && e.pointerType !== "mouse" && onField(e)) dragX = e.clientX - host.getBoundingClientRect().left; });
     host.addEventListener("pointermove", (e) => {
       if (state !== "run" || paused) return;
       const x = e.clientX - host.getBoundingClientRect().left;
