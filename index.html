@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shaw · 肖文添 | 游戏设计与 AI 评测</title>
-<meta name="claude:search" content="一个研究 AI 原生游戏的人的个人主页视觉稿。深色字符星空，顶部按空格能开一艘字符飞船躲小行星；往下是左对齐的自我介绍和四个数字、展开一张、其余折叠成竖条的经历卡、熟练和有经验两种标记的技能标签、一个能输入命令提问的终端，以及通往作品集四个方向的入口。每次打开配色随机，每个区块一种颜色。">
+<meta name="claude:search" content="一个研究 AI 原生游戏的人的个人主页视觉稿。深色字符星空，顶部按空格能开一艘字符飞船躲小行星；往下是左对齐的自我介绍和四个数字、展开一张、其余折叠成竖条的经历卡、可点击的动态技能星盘，以及通往作品集四个方向的入口。每次打开配色随机，每个区块一种颜色。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap">
 <link rel="stylesheet" href="components/components.css">
 <link rel="stylesheet" href="components/site.css">
-<link rel="stylesheet" href="components/skills-lab.css?v=shaw2">
+<link rel="stylesheet" href="components/skills-lab.css?v=shaw3">
 <style>
 :root { --wrap: 1120px; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
@@ -267,86 +267,10 @@
     </div>
   </section>
 
-  <style>
-  .sk { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: start; }
-  @media (max-width: 960px) { .sk { grid-template-columns: minmax(0, 1fr); } }
-  /* skills as a spec sheet: one panel per group, one row per kind, plain words instead of boxes.
-     ■ in the section colour and bright text = fluent; □ and muted text = have used it. */
-  .skp { margin: 0; padding: 4px 24px 6px; border: 1px solid var(--line); border-radius: 4px; background: #0b0e13; min-width: 0; }
-  .skp + .skp { margin-top: 26px; }
-  .skp legend { padding: 0 10px; font: 600 13px var(--mono); color: var(--c); }
-  .skp legend::before { content: "┤ "; color: var(--faint); } .skp legend::after { content: " ├"; color: var(--faint); }
-  .skl { margin: 0; }
-  .skr { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 6px 18px; align-items: baseline; padding: 16px 0; border-top: 1px dashed var(--line); }
-  .skr:first-child { border-top: 0; }
-  .skr dt { font: 500 13px/1.9 var(--mono); color: var(--faint); transition: color .2s; }
-  .skr:hover dt { color: var(--c); }
-  .skr dd { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; }
-  .s { display: inline-flex; align-items: center; gap: 8px; font-size: 15.5px; line-height: 1.9; color: var(--muted); white-space: nowrap; }
-  .s::before { content: "□"; font: 400 12px var(--mono); color: var(--faint); }
-  .s.pro { color: var(--ink); font-weight: 600; }
-  .s.pro::before { content: "■"; color: var(--c); }
-  .s img { width: 18px; height: 18px; object-fit: contain; }
-  .legend { display: flex; gap: 20px; margin-top: 18px; font: 500 13px var(--mono); color: var(--faint); }
-  .legend b { color: var(--c); font-weight: 700; }
-  @media (max-width: 560px) { .skp { padding: 2px 16px 4px; } .skr { grid-template-columns: minmax(0, 1fr); padding: 14px 0; } }
-  .ask-col { position: sticky; top: 88px; display: grid; gap: 14px; }
-  @media (max-width: 960px) { .ask-col { position: static; } }
-  .ask-col h3 { margin: 0; font-size: 22px; font-weight: 700; }
-  .ask-col p { margin: 0; color: var(--body); font-size: 15px; }
-  .ask-col h3 { font-weight: 900; }
-  /* the terminal (askterm.js): one screen, the prompt inside it, a block cursor */
-  .aterm { background: #07090d; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font: 13.5px/1.8 var(--mono); box-shadow: 0 18px 50px rgba(0, 0, 0, .35); transition: border-color .25s; }
-  .aterm.focus { border-color: color-mix(in srgb, var(--c) 60%, var(--line)); }
-  .aterm-bar { position: relative; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-bottom: 1px solid var(--line); background: #10141b; font-size: 12px; color: var(--faint); }
-  .aterm-bar i { width: 11px; height: 11px; border-radius: 50%; background: #2a3240; }
-  .aterm.focus .aterm-bar i:nth-child(1) { background: #e06c66; } .aterm.focus .aterm-bar i:nth-child(2) { background: #dcae4c; } .aterm.focus .aterm-bar i:nth-child(3) { background: #62b86a; }
-  .aterm-bar span { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; }
-  .aterm-bar em { margin-left: auto; font-style: normal; }
-  .aterm-scr { height: 340px; overflow-y: auto; padding: 12px 16px 14px; color: #c3cad6; overflow-wrap: anywhere; cursor: text; scrollbar-width: thin; scrollbar-color: #2a3240 transparent; }
-  .aterm-line.cmdl { margin-top: 10px; }
-  .aterm-line, .aterm-row .typed { white-space: pre-wrap; }
-  .aterm-line.hint { color: var(--faint); }
-  .ps { margin-right: 9px; color: var(--faint); }
-  .ps b { color: var(--c); font-weight: 600; } .ps i { font-style: normal; color: var(--ch4); }
-  .aterm-line .cmd, .aterm-row .typed { color: var(--ink); }
-  .aterm-row { position: relative; display: block; margin-top: 10px; min-height: 1.8em; cursor: text; }
-  .aterm-row.wait { height: 0; min-height: 0; margin: 0; opacity: 0; overflow: hidden; }
-  .aterm-row input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: transparent; caret-color: transparent; font: 16px var(--mono); opacity: 0; }
-  .cur { display: inline-block; width: .62em; height: 1.15em; margin-left: 1px; vertical-align: -.22em; border: 1px solid var(--c); }
-  .cur.on, .aterm.focus .aterm-row .cur { background: var(--c); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 60%, transparent); }
-  .aterm.focus .aterm-row .cur { animation: cr-blink 1.06s steps(1) infinite; }
-  .aterm-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; padding: 4px 12px 6px; border-top: 1px solid var(--line); background: #0b0e13; font-size: 12.5px; }
-  .aterm-chips span { margin: 0 8px 0 4px; color: var(--faint); }
-  .aterm-chips button { min-height: 38px; padding: 0 9px; border: 0; border-radius: 4px; background: none; color: var(--muted); font: 500 13px var(--mono); cursor: pointer; transition: color .2s, background-color .2s; }
-  .aterm-chips button:hover, .aterm-chips button:focus-visible { color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); }
-  </style>
   <section class="block zone" id="skills" data-ch="3" data-zone="03 · SKILLS" aria-labelledby="sk-t" style="--c: var(--ch3);">
     <div class="wrap">
       <div class="head" data-reveal="fade"><code>~/skills</code><h2 id="sk-t">技能</h2></div>
-      <div class="sk">
-        <div>
-          <fieldset class="skp"><legend>游戏与评测</legend>
-            <dl class="skl">
-              <div class="skr"><dt>玩法设计</dt><dd><span class="s pro">规则设计</span><span class="s">关卡设计</span><span class="s">难度调整</span></dd></div>
-              <div class="skr"><dt>游戏开发</dt><dd><span class="s pro">原型制作</span><span class="s">Three.js</span><span class="s">Canvas</span></dd></div>
-              <div class="skr"><dt>AI 评测</dt><dd><span class="s pro">试玩验收</span><span class="s">盲评</span><span class="s">回归测试</span></dd></div>
-            </dl>
-          </fieldset>
-          <fieldset class="skp"><legend>智能体与工程</legend>
-            <dl class="skl">
-              <div class="skr"><dt>AI 编程</dt><dd><span class="s pro">Codex</span><span class="s pro">Claude Code</span><span class="s">Git</span></dd></div>
-              <div class="skr"><dt>智能体</dt><dd><span class="s pro">工具调用</span><span class="s">MCP</span><span class="s">多轮交互</span></dd></div>
-              <div class="skr"><dt>全栈开发</dt><dd><span class="s pro">Python</span><span class="s">FastAPI</span><span class="s">PostgreSQL</span></dd></div>
-            </dl>
-          </fieldset>
-        </div>
-        <div class="ask-col" data-reveal="right">
-          <h3>问我</h3>
-          <p>输入 skills 查看完整技能清单，或用中文问我做过哪些项目。</p>
-          <div class="aterm" data-askterm></div>
-        </div>
-      </div>
+      <div class="sk"></div>
     </div>
   </section>
 
@@ -399,16 +323,15 @@
 <script src="components/hero-parts.js"></script>
 <script src="components/sections.js"></script>
 <script src="components/icons.js"></script>
-<script src="components/site.js?v=shaw2"></script>
+<script src="components/site.js?v=shaw3"></script>
 <script src="components/motion.js"></script>
 <script src="components/fx.js"></script>
-<script src="components/projects.js?v=shall1"></script>
-<script src="components/ux.js"></script>
+<script src="components/projects.js?v=stars3"></script>
+<script src="components/ux.js?v=stars3"></script>
 <script src="components/zones.js"></script>
 <script src="components/stat-icons.js"></script>
 <script src="components/game.js"></script>
-<script src="components/askterm.js"></script>
-<script src="components/skills-lab.js?v=shaw2"></script>
+<script src="components/skills-lab.js?v=shaw3"></script>
 <script>
 {
   HC.ME.links = [["关于", "#me"], ["经历", "#exp"], ["技能", "#skills"], ["作品集", "portfolio.html"]];
@@ -435,33 +358,7 @@
   document.querySelectorAll(".tide-cta").forEach(HC.copyButton);
   HC.chapterTint([...document.querySelectorAll("[data-ch]")]);
 
-  // Terminal commands
-  const P = {
-    help: ["能问的：", "  about     我是谁", "  exp       经历", "  skills    会什么（技能树）", "  projects  做过什么", "  contact   怎么找到我", "  play      开飞船打小行星", "  clear     清屏", "也可以直接打字提问。"],
-    about: ["我是肖文添，英文名 Shaw。我以初试第 1 名（共 64 人）的成绩考入同济大学，现攻读电子信息硕士学位（人工智能与自动化工程方向）。在校期间，我获评同济大学优秀研究生。", "我长期关注 Agent（智能体）的发展和跨领域应用，目前研究智能体的记忆一致性。"],
-    whoami: ["你是访客。我是 Shaw。输入 about 了解我。"],
-    exp: ["AI4Games · 游戏评测与智能体工具", "上海联和金融 · AI 应用开发实习 · 2025.09–2026.01", "Vvewell（Knowell）· 黑客松项目 · 全栈开发"],
-    skills: ["[最熟练的几项]", "完整的列表就在左边。"],
-    projects: ["游戏设计：汪汪冰壶、Operation Kestrel、山鬼", "让 AI 做游戏：Kestrel 15 轮迭代、游戏生成 benchmark", "团队与智能体：协作中台、AI Colleague、会议纪要", "AI 产品与实践 · Vvewell、EasySTAT、ArxivScout、个人中台", "完整的在作品集页：portfolio.html"],
-    contact: ["GitHub · https://github.com/ShawVentus"],
-    "sudo hire me": ["权限不足。不过可以先看看 projects，然后输入 contact。"],
-  };
-  const guess = (q) => {
-    if (/实习|经历|公司/.test(q)) return P.exp;
-    if (/技能|会什么|语言|引擎/.test(q)) return P.skills;
-    if (/项目|作品|游戏/.test(q)) return P.projects;
-    if (/你是谁|介绍|名字/.test(q)) return P.about;
-    if (/联系|邮箱|微信|简历/.test(q)) return P.contact;
-    return null;
-  };
-  let lab;   // `skills` and `tree` print the skills as a tree (the lines come from skills-lab.js)
-  P.skills = P.tree = P["tree skills/"] = P["tree skills"] = P["ls skills"] = () => lab.treeLines();
-  const term = HC.askTerm(document.querySelector("[data-askterm]"), {
-    name: "stars", commands: P, guess, chips: ["help", "about", "exp", "skills", "projects", "contact", "play"],
-    hello: ["你好，这里是 Shaw 的主页。", "输入 help 看看能问什么。"],
-    onPlay: () => { opening.scrollIntoView({ behavior: HC.reduce ? "auto" : "smooth" }); setTimeout(game.start, 600); },
-  });
-  lab = HC.skillsLab(document.querySelector(".sk > div"));
+  HC.skillsLab(document.querySelector(".sk"));
   HC.typeOnce(document.querySelector(".game-msg"));
   HC.navSpy([["#me", "#me"], ["#exp", "#exp"], ["#skills", "#skills"], ["#work", "portfolio.html"]]);
   HC.motion.start();

@@ -44,7 +44,7 @@
       ["页面", "作品集", on("portfolio.html", ""), "portfolio"],
       ["首页", "关于我", on("index.html", "#me"), "about"],
       ["首页", "经历", on("index.html", "#exp"), "experience 实习"],
-      ["首页", "技能 · 问我终端", on("index.html", "#skills"), "skills terminal"],
+      ["首页", "技能 · 动态星盘", on("index.html", "#skills"), "skills stars"],
       ["首页", "联系方式", on(page, "#contact"), "contact email 邮箱"],
       ...(HC.DIRS || []).map((n, i) => ["方向", `0${i + 1} ${n}`, on("portfolio.html", "#dir-" + (i + 1)), ""]),
       ["作品集", "项目库", on("portfolio.html", "#library"), "library all 全部"],

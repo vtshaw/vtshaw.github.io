@@ -27,7 +27,7 @@
     {"id": "arxivscout", "name": "ArxivScout", "role": "独立设计与开发", "tags": ["自动化", "论文推荐"], "in": {"4": "根据研究方向、手头的工作和兴趣标签筛选新论文，去重、排序，每天将论文日报发到邮箱。"}},
     { id: "personal-hub", name: "个人中台", in: { 4: "用 Google Drive 存放工作资料和日常记录，让个人智能体按需读写。" }, role: "个人项目", tags: ["Personal Agent", "Google Drive"] },
     { id: "daily-tools", name: "日常小工具", in: { 4: "把空间清理、日程管理和电视主页等工具接入个人中台。" }, role: "个人项目", tags: ["小组件", "自动化"] },
-    { id: "homepage", name: "这个主页", in: { 4: "用 AI 搭的个人主页：开屏能开飞船躲小行星，终端能回答问题。" }, role: "设计 · 开发", tags: ["网页", "交互"], cover: "images/cover-homepage.jpg" },
+    { id: "homepage", name: "这个主页", in: { 4: "用 AI 搭的个人主页：开屏能开飞船躲小行星，点击星盘能查看对应项目。" }, role: "设计 · 开发", tags: ["网页", "交互"], cover: "images/cover-homepage.jpg" },
     { id: "vi", name: "AI4Games 视觉识别", in: {}, role: "视觉设计", tags: ["Logo", "像素图标"], cover: "images/cover-vi.jpg" },
   ];
 
