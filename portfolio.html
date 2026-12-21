@@ -5,11 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>作品集</title>
 <meta name="claude:search" content="一个研究 AI 原生游戏的人的作品集页视觉稿。深色字符星空上方是宽体大字 PORTFOLIO 标题、轮换身份的打字机和一段讲主线的文字，接着是四个方向的入口块。下面每个方向一组项目卡片，封面是字符图案，悬停时其他卡片变暗聚焦；最后是可按方向筛选的项目库。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap">
 <link rel="stylesheet" href="components/components.css">
-<link rel="stylesheet" href="components/site.css">
+<link rel="stylesheet" href="components/site.css?v=localfonts1">
 <style>
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 .d1 { --c: var(--ch1); } .d2 { --c: var(--ch2); } .d3 { --c: var(--ch3); } .d4 { --c: var(--ch4); }
@@ -78,8 +75,8 @@
   .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
   @media (max-width: 960px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .cards { grid-template-columns: minmax(0, 1fr); } }
-  .card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 4px; background: #0b0e13; color: var(--ink); text-decoration: none; transition: opacity .3s var(--ease), filter .3s var(--ease), border-color .25s, transform .3s var(--ease); }
-  .cards:has(.card:hover) .card:not(:hover) { opacity: .42; filter: saturate(.3); }
+  .card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 4px; background: #0b0e13; color: var(--ink); text-decoration: none; transition: opacity .3s var(--ease), border-color .25s, transform .3s var(--ease); }
+  .cards:has(.card:hover) .card:not(:hover) { opacity: .42; }
   .card:hover, .card:focus-visible { border-color: var(--c); transform: translateY(-4px); }
   .card::before, .card::after { position: absolute; font: 700 16px/1 var(--mono); color: var(--c); opacity: 0; transition: opacity .25s, transform .3s var(--ease); pointer-events: none; }
   .card::before { content: "┌"; top: -9px; left: -7px; transform: translate(4px, 4px); }
@@ -87,8 +84,9 @@
   .card:hover::before, .card:hover::after, .card:focus-visible::before, .card:focus-visible::after { opacity: 1; transform: none; }
   .cover { margin: 0; padding: 14px 0; height: 168px; overflow: hidden; border-bottom: 1px dashed var(--line); font: 600 11px/1.2 var(--mono); color: color-mix(in srgb, var(--c) 85%, var(--bg)); text-align: center; white-space: pre; transition: color .3s; }
   .card:hover .cover { color: var(--c); }
-  .cover-img { display: block; width: 100%; height: 168px; object-fit: cover; border-bottom: 1px dashed var(--line); border-radius: 4px 4px 0 0; }
-  .libg .cover-img { height: 92px; }
+  .card .cover.photo { padding: 0; border-radius: 4px 4px 0 0; }
+  .cover-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover.photo::after { background: linear-gradient(105deg, transparent 32%, color-mix(in srgb, var(--c) 32%, transparent) 46%, #ffffff70 50%, transparent 68%); }
   .cb { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 18px 20px 18px; }
   .cb h3 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.35; }
   .cb p { margin: 0; color: var(--body); font-size: 14.5px; line-height: 1.7; }
@@ -97,7 +95,7 @@
   .cm .t i { display: inline-block; font-style: normal; }
   /* a project whose case page has been opened */
   .card.seen h3::after { content: "看过"; margin-left: 10px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 4px; font: 500 11.5px/1.6 var(--mono); color: var(--faint); vertical-align: 3px; white-space: nowrap; }
-  /* on hover: a band of light crosses the glyph cover, and the tags pop in one after another */
+  /* on hover: a band of light crosses the cover, and the tags pop in one after another */
   .cover { position: relative; }
   .cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--c) 30%, transparent) 50%, transparent 62%); translate: -100% 0; pointer-events: none; }
   .card:hover .cover::after, .card:focus-visible .cover::after { animation: sweep .9s var(--ease); }
@@ -106,10 +104,10 @@
   .card:hover .t i:nth-child(2) { animation-delay: .07s; } .card:hover .t i:nth-child(3) { animation-delay: .14s; }
   @keyframes pop { from { opacity: 0; scale: .6; translate: 0 4px; } }
   </style>
-  <section class="dir d1 zone" id="dir-1" data-ch="1" data-zone="01 · 游戏设计" aria-labelledby="dir-1-t"><div class="wrap"><div class="dir-h" data-reveal="fade"><h2 id="dir-1-t">游戏设计</h2><i></i><em data-count></em></div><p class="dir-d" data-reveal>三款游戏都由我设计，用 AI 写代码、做美术和资产。这一组讲游戏本身：玩法、规则、手感和画面。</p><div class="cards" data-reveal-children data-reveal-order="columns" data-reveal-step="90" data-dir="1"></div></div></section>
-  <section class="dir d2 zone" id="dir-2" data-ch="2" data-zone="02 · 让 AI 做游戏" aria-labelledby="dir-2-t"><div class="wrap"><div class="dir-h" data-reveal="fade"><h2 id="dir-2-t">让 AI 做游戏</h2><i></i><em data-count></em></div><p class="dir-d" data-reveal>这一组不讲游戏本身，讲 AI 怎么做游戏、怎么考它：多个 AI 怎么分工，人的判断怎么变成能复用的检查。</p><div class="cards" data-reveal-children data-reveal-order="columns" data-reveal-step="90" data-dir="2"></div></div></section>
-  <section class="dir d3 zone" id="dir-3" data-ch="3" data-zone="03 · 团队与智能体" aria-labelledby="dir-3-t"><div class="wrap"><div class="dir-h" data-reveal="fade"><h2 id="dir-3-t">团队与智能体</h2><i></i><em data-count></em></div><p class="dir-d" data-reveal>这几张卡是同一套系统的不同部分：每个人通过 MCP 把自己的 AI 接进中台；会议纪要存进 Drive，AI 同事在 Slack 里发给每个人，中台算出每一步卡在哪。</p><div class="cards" data-reveal-children data-reveal-order="columns" data-reveal-step="90" data-dir="3"></div></div></section>
-  <section class="dir d4 zone" id="dir-4" data-ch="4" data-zone="04 · AI 产品与实践" aria-labelledby="dir-4-t"><div class="wrap"><div class="dir-h" data-reveal="fade"><h2 id="dir-4-t">AI 产品与实践</h2><i></i><em data-count></em></div><p class="dir-d" data-reveal>有些工具替我每天查找论文，有些帮学生选分析方法，还有一个从黑客松出发的医疗项目。点开看看每个系统如何处理一次具体请求。</p><div class="cards" data-reveal-children data-reveal-order="columns" data-reveal-step="90" data-dir="4"></div></div></section>
+  <section class="dir d1 zone" id="dir-1" data-ch="1" data-zone="01 · 游戏设计" aria-labelledby="dir-1-t"><div class="wrap"><div class="dir-h" data-reveal="fade"><h2 id="dir-1-t">游戏设计</h2><i></i><em data-count></em></div><p class="dir-d" data-reveal>三款游戏都由我设计，用 AI 写代码、做美术和资产。这一组讲游戏本身：玩法、规则、手感和画面。</p><div class="cards" data-reveal-once data-reveal-children data-reveal-order="columns" data-reveal-step="90" data-dir="1"></div></div></section>
+  <section class="dir d2 zone" id="dir-2" data-ch="2" data-zone="02 · 让 AI 做游戏" aria-labelledby="dir-2-t"><div class="wrap"><div class="dir-h" data-reveal="fade"><h2 id="dir-2-t">让 AI 做游戏</h2><i></i><em data-count></em></div><p class="dir-d" data-reveal>这一组不讲游戏本身，讲 AI 怎么做游戏、怎么考它：多个 AI 怎么分工，人的判断怎么变成能复用的检查。</p><div class="cards" data-reveal-once data-reveal-children data-reveal-order="columns" data-reveal-step="90" data-dir="2"></div></div></section>
+  <section class="dir d3 zone" id="dir-3" data-ch="3" data-zone="03 · 团队与智能体" aria-labelledby="dir-3-t"><div class="wrap"><div class="dir-h" data-reveal="fade"><h2 id="dir-3-t">团队与智能体</h2><i></i><em data-count></em></div><p class="dir-d" data-reveal>这几张卡是同一套系统的不同部分：每个人通过 MCP 把自己的 AI 接进中台；会议纪要存进 Drive，AI 同事在 Slack 里发给每个人，中台算出每一步卡在哪。</p><div class="cards" data-reveal-once data-reveal-children data-reveal-order="columns" data-reveal-step="90" data-dir="3"></div></div></section>
+  <section class="dir d4 zone" id="dir-4" data-ch="4" data-zone="04 · AI 产品与实践" aria-labelledby="dir-4-t"><div class="wrap"><div class="dir-h" data-reveal="fade"><h2 id="dir-4-t">AI 产品与实践</h2><i></i><em data-count></em></div><p class="dir-d" data-reveal>有些工具替我每天查找论文，有些帮学生选分析方法，还有一个从黑客松出发的医疗项目。点开看看每个系统如何处理一次具体请求。</p><div class="cards" data-reveal-once data-reveal-children data-reveal-order="columns" data-reveal-step="90" data-dir="4"></div></div></section>
 
   <style>
   .lib { padding: 130px 0 40px; scroll-margin-top: 56px; }
@@ -140,7 +138,7 @@
         <h2 id="lib-t">项目库<span data-total></span></h2>
         <div class="filt" role="group" aria-label="按方向筛选"></div>
       </div>
-      <div class="libg cards" data-reveal-children data-reveal-order="columns" data-reveal-step="70"></div>
+      <div class="libg cards" data-reveal-once data-reveal-children data-reveal-order="columns" data-reveal-step="70"></div>
     </div>
   </section>
 
@@ -161,11 +159,11 @@
 </main>
 
 <script src="components/core.js"></script>
-<script src="components/scene-stars.js"></script>
+<script src="components/scene-stars.js?v=2"></script>
 <script src="components/hero-parts.js"></script>
 <script src="components/sections.js"></script>
 <script src="components/icons.js"></script>
-<script src="components/projects.js?v=shall1"></script>
+<script src="components/projects.js?v=cards1"></script>
 <script src="components/site.js?v=shaw2"></script>
 <script src="components/motion.js"></script>
 <script src="components/fx.js"></script>
@@ -181,7 +179,13 @@
 
   const DIRS = HC.DIRS, PROJECTS = HC.PROJECTS;   // the list lives in components/projects.js
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const card = (p, blurb, dir) => `<a class="card" href="project.html#${esc(p.id)}${dir ? "@" + dir : ""}" data-id="${esc(p.id)}">${p.cover ? `<img class="cover-img" src="${esc(p.cover)}" alt="" loading="lazy">` : `<pre class="cover" data-seed="${esc(p.id + p.name)}"></pre>`}<div class="cb"><h3>${esc(p.name)}</h3>${blurb ? `<p>${esc(blurb)}</p>` : ""}<div class="cm"><span class="t">${p.tags.map((t) => "<i>#" + esc(t) + "</i>").join(" ")}</span><span>${esc(p.role)}</span></div></div></a>`;
+  // Keep diagrams on detail pages. Both card sizes share one sweep layer.
+  const cover = (p) => {
+    const src = p.thumbnail || p.cover;
+    if (!src || p.asciiCard) return `<pre class="cover" data-seed="${esc(p.id + p.name)}"></pre>`;
+    return `<div class="cover photo"><img class="cover-img" src="${esc(src)}" alt="" decoding="async" loading="lazy"></div>`;
+  };
+  const card = (p, blurb, dir) => `<a class="card" href="project.html#${esc(p.id)}${dir ? "@" + dir : ""}" data-id="${esc(p.id)}">${cover(p)}<div class="cb"><h3>${esc(p.name)}</h3>${blurb ? `<p>${esc(blurb)}</p>` : ""}<div class="cm"><span class="t">${p.tags.map((t) => "<i>#" + esc(t) + "</i>").join(" ")}</span><span>${esc(p.role)}</span></div></div></a>`;
 
   document.querySelectorAll("[data-dir]").forEach((grid) => {
     const d = grid.dataset.dir, list = PROJECTS.filter((p) => p.in[d]);
@@ -202,7 +206,7 @@
     HC.motion.relayout();
   });
 
-  document.querySelectorAll(".cover").forEach((pre) => HC.asciiCover(pre, pre.dataset.seed, pre.closest(".libg") ? { cols: 34, rows: 7 } : {}));
+  document.querySelectorAll("pre.cover").forEach((pre) => HC.asciiCover(pre, pre.dataset.seed, pre.closest(".libg") ? { cols: 34, rows: 7 } : {}));
   HC.pushText(document.querySelector(".phead"), [document.querySelector(".ptitle")]);
   HC.pushHeads(".dir-h");
   HC.tilt(".card, .id");

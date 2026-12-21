@@ -1,3 +1,5 @@
+@font-face { font-family: "Unbounded"; src: url("../fonts/unbounded.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 /* site.css — the page layer shared by index.html and portfolio.html, on top of components.css.
    Dark star theme from the base page; three chapter colours (--ch1..3) come from the random palette. */
 :root {

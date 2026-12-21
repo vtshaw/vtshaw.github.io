@@ -19,6 +19,8 @@
         const cell = 14;
         for (let y = cell / 2; y < H; y += cell) for (let x = cell / 2; x < W; x += cell) {
           const band = Math.exp(-(((y - H * 0.55 + (x - W / 2) * 0.35) / (H * 0.22)) ** 2));
+          // fbm is bounded by 1, so these cells can never meet the draw threshold.
+          if (band < 0.28) continue;
           const n = fbm(x * 0.008 + t * 0.03, y * 0.012) * band;
           if (n < 0.28) continue;
           g.fillStyle = HC.col(p.water, p.bg, 0.75 - smooth(0.28, 0.6, n) * 0.4, 1);
