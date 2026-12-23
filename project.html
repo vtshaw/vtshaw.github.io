@@ -79,6 +79,7 @@ main .lede.swap { animation: lede .45s var(--ease); }
 }
 .play-facts:has(.fact:nth-child(3):last-child) .fact:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px dashed var(--line); }
 .play-panel { --ratio: 16 / 9; width: min(100%, 1040px, calc(74svh * var(--ratio))); margin: 22px auto 0; scroll-margin-top: 78px; }
+.play-panel[data-game="gods-draft"] { --ratio: 1280 / 850; }
 .play-panel[data-game="fetch-duel"] { --ratio: 960 / 688; }
 .play-title { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; font-size: 21px; }
 .play-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -248,7 +249,7 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
 <script src="components/icons.js"></script>
 <script src="components/projects.js?v=draft1"></script>
 <script src="components/figures.js"></script>
-<script src="components/cases.js?v=play2"></script>
+<script src="components/cases.js?v=winter193"></script>
 <script src="components/site.js?v=shaw2"></script>
 <script src="components/motion.js"></script>
 <script src="components/fx.js"></script>
