@@ -11,6 +11,7 @@
   "use strict";
   HC.DIRS = ["游戏设计", "让 AI 做游戏", "团队与智能体", "AI 产品与实践"];
   HC.PROJECTS = [
+    { id: "gods-draft", name: "神的草稿纸", in: { 1: "你是雷神，却不能命令任何人。用 12 次天象变化，帮一个还不会生火的 20 人部落熬过冬天。" }, role: "游戏设计 · AI 交互设计", tags: ["AI 卡牌", "生存策略"], cover: "images/gods-draft/board.jpg" },
     { id: "fetch-duel", name: "汪汪冰壶", in: { 1: "黑客松上做的同屏物理投球游戏：裁判是一只能被玩家引走的狗，全场 10 支队伍第一。" }, role: "玩法设计 · 全栈", tags: ["黑客松", "本地多人"], thumbnail: "images/fetch-duel-card.webp", cover: "images/fetch-duel.jpg" },
     { id: "kestrel", name: "Operation Kestrel", in: { 1: "我设计的浏览器写实 FPS：试玩 10 分钟列出 13 个问题，之后以人的试玩为准，再换上资产工厂的建模道具迭代到 v17。", 2: "交给 AI 自主迭代 15 轮：出题的 AI 和做题的 AI 分开，我的试玩当标准答案；全过程整理成了题库案例。" }, role: "设计 · 评测", tags: ["FPS", "three.js"], cover: "images/kestrel-v16.jpg" },
     { id: "shangui", name: "山鬼", in: { 1: "ASCII 字符风格的东方志怪动作冒险：没用 AI 给的 12 个题材，自己写设计稿；五章能从头玩到结局。", 2: "同一份设计稿交给 Claude 和 Astra 6.3 各做一版：Claude 版视觉和流畅度更好，Astra 6.3 版更扎实。" }, role: "设计稿 · 验收", tags: ["ASCII", "两版对比"], thumbnail: "images/shangui-flood-card.webp", cover: "images/shangui-flood.jpg" },

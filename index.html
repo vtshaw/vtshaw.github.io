@@ -182,7 +182,7 @@ body:has(.totop.show) .build-note { bottom: calc(max(18px, env(safe-area-inset-b
           </div>
           <ul class="log" data-reveal-children="left">
             <li>在 <a href="project.html#benchmark@2">AI4Games</a>，我研究 AI 做游戏的能力。除了试玩首版，我还会记录哪些问题是 AI 自己发现的，哪些需要我提示，修好后换个场景是否还有效。</li>
-            <li>用 Claude Code 和 Codex 做了<b>三款游戏原型</b>。<a href="project.html#fetch-duel@1">《汪汪冰壶》</a>的首个可玩版本用时约一小时，团队在 10 支队伍中拿到周赛黑客松第一名。</li>
+            <li>我设计了<b>四款游戏原型</b>。在<a href="project.html#gods-draft@1">《神的草稿纸》</a>里，玩家只能改变天气和大地，帮部落熬过冬天。<a href="project.html#fetch-duel@1">《汪汪冰壶》</a>的首个可玩版本用时约一小时，团队在 10 支队伍中拿到周赛黑客松第一名。</li>
             <li>我以<b>初试第 1 名（共 64 人）</b>的成绩考入<b>同济大学</b>，现攻读电子信息硕士学位（人工智能与自动化工程方向）。在校期间，我获评<b>同济大学优秀研究生</b>。</li>
             <li>在<b>上海联和金融</b>实习期间，我参与了金融咨询智能体的研发。后来为黑客松项目 <a href="project.html#vvewell@4">Vvewell（Knowell）</a>做全栈开发，团队获 WAIC OPC 香港赛区第一名。</li>
             <li>我还独立开发了 <a href="project.html#easystat@4">EasySTAT</a> 和 <a href="project.html#arxivscout@4">ArxivScout</a>，一个帮学生分析数据，一个每天筛选论文。后者累计服务约 <b>2,000 人次</b>。</li>
@@ -191,7 +191,7 @@ body:has(.totop.show) .build-note { bottom: calc(max(18px, env(safe-area-inset-b
       </div>
       <div class="stats" data-reveal-children>
         <div class="stat"><span class="stat-art" aria-hidden="true" data-reward-trophy><canvas data-art="folder"></canvas></span><div class="num-v"><span data-odo data-value="18" data-project-total>18</span></div><span class="l">收录项目</span></div>
-        <div class="stat"><span class="stat-art" aria-hidden="true" data-reward-trophy><canvas data-art="game"></canvas></span><div class="num-v"><span data-odo data-value="3">3</span></div><span class="l">可玩游戏原型</span></div>
+        <div class="stat"><span class="stat-art" aria-hidden="true" data-reward-trophy><canvas data-art="game"></canvas></span><div class="num-v"><span data-odo data-value="4">4</span></div><span class="l">可玩游戏原型</span></div>
         <button id="awards-open" class="stat" type="button" aria-haspopup="dialog" aria-controls="awards"><span class="stat-art" aria-hidden="true" data-reward-trophy><canvas data-art="trophy"></canvas></span><div class="num-v"><span data-odo data-value="7">7</span></div><span class="l">精选竞赛奖项 ↗</span></button>
         <div class="stat"><span class="stat-art" aria-hidden="true" data-reward-trophy><canvas data-art="cap"></canvas></span><span class="txt">同济大学</span><span class="l">硕士在读</span></div>
       </div>
@@ -400,7 +400,7 @@ body:has(.totop.show) .build-note { bottom: calc(max(18px, env(safe-area-inset-b
     <div class="wrap">
       <div class="head" data-reveal="fade"><code>~/portfolio</code><h2 id="work-t">作品集</h2><p>从游戏原型到 AI 产品，看看我做过的实验和工具。</p></div>
       <ul class="dirs" data-reveal-children="left" data-reveal-step="80">
-        <li><a class="d1" href="portfolio.html#dir-1"><b>01</b><strong>游戏设计</strong><i></i><em>4 个项目</em><span>→</span></a></li>
+        <li><a class="d1" href="portfolio.html#dir-1"><b>01</b><strong>游戏设计</strong><i></i><em>5 个项目</em><span>→</span></a></li>
         <li><a class="d2" href="portfolio.html#dir-2"><b>02</b><strong>让 AI 做游戏</strong><i></i><em>5 个项目</em><span>→</span></a></li>
         <li><a class="d3" href="portfolio.html#dir-3"><b>03</b><strong>团队与智能体</strong><i></i><em>4 个项目</em><span>→</span></a></li>
         <li><a class="d4" href="portfolio.html#dir-4"><b>04</b><strong>AI 产品与实践</strong><i></i><em>6 个项目</em><span>→</span></a></li>
@@ -440,7 +440,7 @@ body:has(.totop.show) .build-note { bottom: calc(max(18px, env(safe-area-inset-b
 <script src="components/site.js?v=shaw2"></script>
 <script src="components/motion.js"></script>
 <script src="components/fx.js"></script>
-<script src="components/projects.js?v=cards1"></script>
+<script src="components/projects.js?v=draft1"></script>
 <script src="components/ux.js"></script>
 <script src="components/zones.js"></script>
 <script src="components/stat-icons.js"></script>
@@ -480,7 +480,7 @@ body:has(.totop.show) .build-note { bottom: calc(max(18px, env(safe-area-inset-b
     whoami: ["你是访客。我是 Shaw。输入 about 了解我。"],
     exp: ["AI4Games · 游戏评测与智能体工具", "上海联和金融 · AI 应用开发实习 · 2025.09–2026.01", "Vvewell（Knowell）· 黑客松项目 · 全栈开发"],
     skills: ["[最熟练的几项]", "完整的列表就在左边。"],
-    projects: ["游戏设计：汪汪冰壶、Operation Kestrel、山鬼", "让 AI 做游戏：Kestrel 15 轮迭代、游戏生成 benchmark", "团队与智能体：协作中台、AI Colleague、会议纪要", "AI 产品与实践 · Vvewell、EasySTAT、ArxivScout、个人中台", "完整的在作品集页：portfolio.html"],
+    projects: ["游戏设计：神的草稿纸、汪汪冰壶、Operation Kestrel、山鬼", "让 AI 做游戏：Kestrel 15 轮迭代、游戏生成 benchmark", "团队与智能体：协作中台、AI Colleague、会议纪要", "AI 产品与实践 · Vvewell、EasySTAT、ArxivScout、个人中台", "完整的在作品集页：portfolio.html"],
     contact: ["GitHub · https://github.com/ShawVentus"],
     "sudo hire me": ["权限不足。不过可以先看看 projects，然后输入 contact。"],
   };
