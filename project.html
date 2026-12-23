@@ -75,6 +75,11 @@ main .lede.swap { animation: lede .45s var(--ease); }
   .play-tools span { width: 100%; }
   .cbtns:has([data-play-game]) .cbtn { padding: 0 10px; font-size: 13px; }
 }
+body:has(.play-panel.expanded) { overflow: hidden; }
+.play-panel.expanded { position: fixed; inset: 0; z-index: 10000; margin: 0; background: #101216; }
+.play-panel.expanded .play-frame { height: 100%; border: 0; border-radius: 0; }
+.play-panel.expanded .play-tools, .play-panel:not(.expanded) [data-exit-game] { display: none; }
+.play-panel [data-exit-game] { position: absolute; bottom: 10px; right: 10px; color: white; background: #101216e6; }
 .main-shot { padding: 34px 0 0; }
 
 /* ---- body: a list of chapters on the left, the chapters on the right ---- */
@@ -352,6 +357,7 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
 
     body.innerHTML = `
       ${c?.playUrl ? `<div class="play-panel" id="play-panel" hidden>
+        <button class="cbtn" type="button" data-exit-game>退出全屏</button>
         <div class="play-tools">
           <span>${c.playHint ? esc(c.playHint) + ' · ' : ''}Esc 退出全屏</span>
           <a href="${esc(c.playUrl)}" target="_blank" rel="noopener">独立打开 ↗</a>
@@ -395,7 +401,7 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
     if (to) document.getElementById(to.dataset.to).scrollIntoView({ behavior: smooth });
     else if (ang) { cur.d = ang.dataset.d; history.replaceState(null, "", "#" + cur.p.id + "@" + cur.d); paintAngle(true); }
     else if (top) { e.preventDefault(); scrollTo({ top: 0, behavior: smooth }); }
-    const play = e.target.closest("[data-play-game], [data-full-game], [data-stop-game]");
+    const play = e.target.closest("[data-play-game], [data-full-game], [data-stop-game], [data-exit-game]");
     if (play) {
       const panel = body.querySelector(".play-panel");
       const opener = head.querySelector("[data-play-game]");
@@ -409,8 +415,10 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
       }
       const full = play.hasAttribute("data-full-game");
       const link = panel.querySelector("a");
-      if (full && !document.fullscreenEnabled) {
-        link.click();
+      if (play.hasAttribute("data-exit-game")) {
+        panel.classList.remove("expanded");
+        panel.scrollIntoView({ block: "start", behavior: "instant" });
+        frame.focus({ preventScroll: true });
         return;
       }
       if (!frame) {
@@ -418,17 +426,29 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
         frame.className = "play-frame";
         frame.title = head.querySelector("h1").textContent + "在线试玩";
         frame.allowFullscreen = true;
+        frame.addEventListener("load", () => {
+          if (new URL(frame.src).origin === location.origin) {
+            frame.contentWindow.addEventListener("keydown", ev => {
+              if (ev.key === "Escape" && panel.classList.contains("expanded")) {
+                ev.stopImmediatePropagation();
+                panel.querySelector("[data-exit-game]").click();
+              }
+            }, true);
+          }
+        });
         frame.src = link.href;
         panel.prepend(frame);
         panel.hidden = false;
         opener.setAttribute("aria-expanded", "true");
       }
       panel.scrollIntoView({ block: "start", behavior: "instant" });
+      if (full) {
+        // Keep the current game alive when native fullscreen is unavailable.
+        const expand = () => panel.classList.add("expanded");
+        if (document.fullscreenEnabled && frame.requestFullscreen) frame.requestFullscreen().catch(expand);
+        else expand();
+      }
       frame.focus({ preventScroll: true });
-      if (full) frame.requestFullscreen().catch(() => {
-        link.textContent = "无法全屏，点此独立打开 ↗";
-        link.focus();
-      });
       return;
     }
     const cp = e.target.closest("[data-copy-link]");
