@@ -64,21 +64,55 @@ main .lede.swap { animation: lede .45s var(--ease); }
 .shot::before { content: "┌"; top: -10px; left: -8px; } .shot::after { content: "┘"; bottom: 22px; right: -8px; }
 .shot figcaption { height: 32px; padding-top: 8px; font: 500 13px var(--mono); color: var(--faint); }
 .shot.small .shot-f { aspect-ratio: 16 / 8; }
-.play-frame { display: block; width: 100%; height: clamp(420px, 72svh, 900px); border: 1px solid var(--line); border-radius: 8px; background: #101216; }
-.play-panel { margin-top: 28px; scroll-margin-top: 84px; }
-.play-frame:fullscreen { width: 100%; height: 100%; border: 0; border-radius: 0; }
-.play-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; font-size: 14px; }
-.play-tools span { color: var(--body); margin-right: auto; }
-.play-tools a { color: var(--c); padding: 10px 0; }
-@media (max-width: 640px) {
-  .play-frame { height: min(65svh, 74vw); }
+/* Playable cases use a single viewport for the cover and the running game. */
+.chead:has(.playable) { padding: 94px 0 26px; }
+.chead .playable { gap: 12px; }
+.playable .ctitle.zh { font-size: clamp(36px, 4.2vw, 58px); }
+.playable .lede { min-height: 0; font-size: 17px; line-height: 1.65; }
+.playable .cbtn { min-height: 32px; padding: 0 10px; font-size: 13px; }
+@media (min-width: 960px) {
+  .chead .playable { grid-template-columns: minmax(0, 1.4fr) minmax(360px, 1fr); column-gap: 6%; }
+  .playable .facts { grid-column: 2; grid-row: 1 / 6; align-self: center; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .playable .fact:nth-child(3) { border-left: 0; }
+  .playable .fact:nth-child(n+3) { border-top: 1px dashed var(--line); }
+  .playable .fact { padding: 12px 16px; align-content: start; }
+}
+.play-facts:has(.fact:nth-child(3):last-child) .fact:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px dashed var(--line); }
+.play-panel { --ratio: 16 / 9; width: min(100%, 1040px, calc(74svh * var(--ratio))); margin: 22px auto 0; scroll-margin-top: 78px; }
+.play-panel[data-game="fetch-duel"] { --ratio: 960 / 688; }
+.play-title { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; font-size: 21px; }
+.play-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.play-stage { position: relative; width: 100%; aspect-ratio: var(--ratio); overflow: hidden; background: #090c10; border-radius: 6px; }
+.play-cover, .play-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; }
+.play-cover { display: grid; place-items: center; cursor: pointer; background: #090c10; }
+.play-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .76; }
+.play-cover span { position: relative; display: flex; align-items: center; gap: 12px; padding: 15px 28px; font: 700 18px/1.3 var(--sans); color: #091016; background: var(--c); border-radius: 6px; box-shadow: 0 4px 28px #0009; }
+.play-cover span::before { content: ""; border-block: 8px solid transparent; border-left: 13px solid currentColor; }
+.play-cover:hover span { filter: brightness(1.12); }
+.play-cover:focus-visible span { outline: 3px solid white; outline-offset: 4px; }
+.play-stage[aria-busy="true"]::after { content: "游戏加载中…"; position: absolute; inset: 0; display: grid; place-items: center; background: #090c10; color: var(--ink); pointer-events: none; }
+.play-frame:fullscreen { width: 100%; height: 100%; }
+.play-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 8px; color: var(--body); font-size: 13px; }
+.play-tools span { margin-right: auto; }
+.play-tools a, .play-tools button { padding: 10px 0; font: inherit; color: var(--c); background: none; border: 0; cursor: pointer; }
+.play-tools :is(a,button):hover { text-decoration: underline; }
+.play-panel:has(iframe) .play-cover, .play-panel:not(:has(iframe)) [data-stop-game] { display: none; }
+.play-panel + .cbody { padding-top: 48px; }
+@media (max-width: 959px) {
+  .chead:has(.playable) { padding: 78px 0 10px; }
+  .playable .angles:has(button) > span { display: none; }
+  .playable .angles button { padding-inline: 9px; }
+  .play-panel + .facts { margin-top: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .play-panel + .facts .fact { padding: 9px 12px; }
+  .play-panel + .facts + .cbody { padding-top: 36px; }
+  .play-panel + .facts .fact dd { font-size: 13px; }
   .play-tools span { width: 100%; }
-  .cbtns:has([data-play-game]) .cbtn { padding: 0 10px; font-size: 13px; }
+  .play-cover span { font-size: 16px; padding: 12px 20px; }
 }
 body:has(.play-panel.expanded) { overflow: hidden; }
-.play-panel.expanded { position: fixed; inset: 0; z-index: 10000; margin: 0; background: #101216; }
-.play-panel.expanded .play-frame { height: 100%; border: 0; border-radius: 0; }
-.play-panel.expanded .play-tools, .play-panel:not(.expanded) [data-exit-game] { display: none; }
+.play-panel.expanded { position: fixed; inset: 0; z-index: 10000; margin: 0; width: 100%; background: #101216; }
+.play-panel.expanded .play-stage { height: 100%; border-radius: 0; }
+.play-panel.expanded :is(.play-title,.play-tools), .play-panel:not(.expanded) [data-exit-game] { display: none; }
 .play-panel [data-exit-game] { position: absolute; bottom: 10px; right: 10px; color: white; background: #101216e6; }
 .main-shot { padding: 34px 0 0; }
 
@@ -329,6 +363,16 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
     if (animate) { lede.classList.remove("swap"); void lede.offsetWidth; lede.classList.add("swap"); }
   }
 
+  const narrowCase = matchMedia("(max-width: 959px)");
+  function placeGameFacts() {
+    const panel = body.querySelector(".play-panel");
+    if (!panel) return;
+    const facts = main.querySelector(".play-facts");
+    if (narrowCase.matches) panel.after(facts);
+    else head.append(facts);
+  }
+  narrowCase.addEventListener("change", placeGameFacts);
+
   function render() {
     const { p } = cur, c = HC.CASES && HC.CASES[p.id], det = c ? caseDetail(c) : HC.projectDetail(p), dirs = Object.keys(p.in);
     const i = PROJECTS.indexOf(p), prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length], next = PROJECTS[(i + 1) % PROJECTS.length];
@@ -337,6 +381,8 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
     const navLink = document.querySelector('.nav nav a:nth-child(4)');
     if (navLink) navLink.textContent = p.name.length > 8 ? "本项目" : p.name;
 
+    const facts = c?.playUrl ? det.facts.filter(([, value]) => value !== "[待补]") : det.facts;
+    head.classList.toggle("playable", Boolean(c?.playUrl));
     head.innerHTML = `
       <p class="crumb" data-reveal="fade" data-reveal-once><a href="portfolio.html">~/portfolio</a><span>/</span><b>${esc(p.id)}</b></p>
       <h1 class="ctitle${/[\u4e00-\u9fff]/.test(p.name) ? " zh" : ""}" data-reveal data-reveal-once data-reveal-delay="60">${esc(p.name)}</h1>
@@ -347,25 +393,29 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
       <div class="crow" data-reveal data-reveal-once data-reveal-delay="300">
         <div class="ctags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
         <div class="cbtns">
-          ${c?.playUrl ? `<button class="cbtn" type="button" data-play-game aria-controls="play-panel" aria-expanded="false">在线试玩</button>
-          <button class="cbtn" type="button" data-full-game>全屏游玩</button>` : ""}
           ${det.links.map(([l, h]) => `<a class="cbtn" href="${esc(h)}">${esc(l)}</a>`).join("")}
           <button class="cbtn" type="button" data-copy-link>复制链接</button>
         </div>
       </div>
-      <dl class="facts" data-reveal-children data-reveal-once data-reveal-step="70">${det.facts.map(([k, v]) => `<div class="fact"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+      <dl class="facts${c?.playUrl ? " play-facts" : ""}" data-reveal-children data-reveal-once data-reveal-step="70">${facts.map(([k, v]) => `<div class="fact"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
 
     body.innerHTML = `
-      ${c?.playUrl ? `<div class="play-panel" id="play-panel" hidden>
+      ${c?.playUrl ? `<section class="play-panel" data-game="${esc(p.id)}" aria-labelledby="play-title">
+        <h2 class="play-title" id="play-title">在线试玩</h2>
+        <div class="play-stage">
+          <button class="play-cover" type="button" data-play-game>
+            <img src="${esc(det.media.src)}" alt="" title="${esc(det.media.cap)}">
+            <span>开始游戏</span>
+          </button>
+        </div>
         <button class="cbtn" type="button" data-exit-game>退出全屏</button>
         <div class="play-tools">
-          <span>${c.playHint ? esc(c.playHint) + ' · ' : ''}Esc 退出全屏</span>
-          <a href="${esc(c.playUrl)}" target="_blank" rel="noopener">独立打开 ↗</a>
-          <button class="cbtn" type="button" data-full-game>全屏游玩</button>
-          <button class="cbtn" type="button" data-stop-game>结束试玩</button>
+          <span>${esc(c.playHint || "")}</span>
+          <button type="button" data-full-game>全屏游玩</button>
+          <a href="${esc(c.playUrl)}" target="_blank" rel="noopener">新标签页打开 ↗</a>
+          <button type="button" data-stop-game>结束试玩</button>
         </div>
-      </div>` : ""}
-      <div class="main-shot">${c ? shot(det.media, p.id + p.name, false, true) : shot(p.cover ? { src: p.cover, cap: det.media.cap } : det.media, p.id + p.name)}</div>
+      </section>` : `<div class="main-shot">${c ? shot(det.media, p.id + p.name, false, true) : shot(p.cover ? { src: p.cover, cap: det.media.cap } : det.media, p.id + p.name)}</div>`}
       <div class="cbody">
         <ol class="toc" aria-label="本页目录">${det.sections.map((s, k) => `${s.group ? `<li class="toc-g">${esc(s.group)}</li>` : ""}<li><button type="button" data-to="c${k + 1}"><i>${two(k + 1)}</i>${esc(s.title)}</button></li>`).join("")}</ol>
         <div>${det.intro ? `<div class="cintro">${det.intro}</div>` : ""}${det.sections.map((s, k) => `<section class="cchap${s.part ? " part" : ""}" id="c${k + 1}" aria-labelledby="c${k + 1}-t">
@@ -378,6 +428,7 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
         <a class="pg-all" href="portfolio.html#library">回到项目库（${PROJECTS.length}）</a>
       </nav>`;
 
+    placeGameFacts();
     body.querySelectorAll(".shot-f pre").forEach((pre) => HC.asciiCover(pre, pre.dataset.seed, pre.closest(".small") ? { cols: 96, rows: 20 } : { cols: 150, rows: 36 }));
     HC.pushText(document.querySelector(".chead"), [head.querySelector(".ctitle")]);
     HC.pushHeads(".chap-h", body);
@@ -404,12 +455,12 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
     const play = e.target.closest("[data-play-game], [data-full-game], [data-stop-game], [data-exit-game]");
     if (play) {
       const panel = body.querySelector(".play-panel");
-      const opener = head.querySelector("[data-play-game]");
+      const stage = panel.querySelector(".play-stage");
+      const opener = panel.querySelector("[data-play-game]");
       let frame = panel.querySelector("iframe");
       if (play.hasAttribute("data-stop-game")) {
         frame?.remove();
-        panel.hidden = true;
-        opener.setAttribute("aria-expanded", "false");
+        stage.removeAttribute("aria-busy");
         opener.focus();
         return;
       }
@@ -417,7 +468,7 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
       const link = panel.querySelector("a");
       if (play.hasAttribute("data-exit-game")) {
         panel.classList.remove("expanded");
-        panel.scrollIntoView({ block: "start", behavior: "instant" });
+        stage.scrollIntoView({ block: "center", behavior: "instant" });
         frame.focus({ preventScroll: true });
         return;
       }
@@ -426,7 +477,9 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
         frame.className = "play-frame";
         frame.title = head.querySelector("h1").textContent + "在线试玩";
         frame.allowFullscreen = true;
+        stage.setAttribute("aria-busy", "true");
         frame.addEventListener("load", () => {
+          stage.removeAttribute("aria-busy");
           if (new URL(frame.src).origin === location.origin) {
             frame.contentWindow.addEventListener("keydown", ev => {
               if (ev.key === "Escape" && panel.classList.contains("expanded")) {
@@ -437,11 +490,12 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
           }
         });
         frame.src = link.href;
-        panel.prepend(frame);
-        panel.hidden = false;
-        opener.setAttribute("aria-expanded", "true");
+        stage.append(frame);
       }
-      panel.scrollIntoView({ block: "start", behavior: "instant" });
+      const bounds = stage.getBoundingClientRect();
+      if (bounds.top < 68 || bounds.bottom > innerHeight) {
+        stage.scrollIntoView({ block: "center", behavior: "instant" });
+      }
       if (full) {
         // Keep the current game alive when native fullscreen is unavailable.
         const expand = () => panel.classList.add("expanded");
