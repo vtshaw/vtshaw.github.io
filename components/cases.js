@@ -287,7 +287,8 @@
   },
     "fetch-duel": {
       facts: [["角色","玩法设计 · 全栈"],["时间","一场黑客松，约一小时"],["团队","4 人一队"],["工具","Claude · 单文件 HTML"]],
-      links: [["▶ 试玩","https://claude.ai/artifact/EdWsJLTbCTrioYT6qzduBq"]],
+      playUrl: "games/fetch-duel/",
+      playHint: "电脑同屏 2–4 人 · 鼠标按住蓄力，松开投球",
       media: {"src":"images/fetch-duel.jpg","cap":"实机截图：俯视的像素地图，墙和木箱之间散着四队颜色的球，Cookie 已经出场"},
       md: `《汪汪冰壶》是我在一场黑客松上做的 2～4 人同屏物理投球游戏：大家轮流抛球，最后由小狗 Cookie 叼走离它最近的球，叼到谁的谁得分。它像冰壶，但圆心是一只会走动、还能被玩家用零食引走的狗。
 
@@ -429,7 +430,8 @@ OK 想回答的问题很直接：只给 AI 一份设计和一套验收标准，�
     },
     "shangui": {
       facts: [["角色","写设计稿 · 验收"],["时间","[待补]"],["团队","个人项目"],["工具","Claude（Opus 5.5 定题，Fable 5.2 开发）· Astra 6.3 · Three.js"]],
-      links: [["▶ 试玩","https://claude.ai/artifact/H2JU572bkakGknfTUQPeFz"]],
+      playUrl: "games/shangui/",
+      playHint: "电脑键鼠 · WASD 移动，J 攻击，K 格挡",
       media: {"src":"images/shangui-flood.jpg","cap":"开闸之后，水顺着河床漫下来，火场被浇灭的那一片变成焦土（云端软件渲染截图）"},
       md: `我写了一份东方志怪动作冒险的设计稿，让两套 AI 工作流各做一版 ASCII 字符风格的网页游戏；Claude 做的这一版五章能从头玩到结局，我自己通关了一遍。
 

@@ -64,6 +64,17 @@ main .lede.swap { animation: lede .45s var(--ease); }
 .shot::before { content: "┌"; top: -10px; left: -8px; } .shot::after { content: "┘"; bottom: 22px; right: -8px; }
 .shot figcaption { height: 32px; padding-top: 8px; font: 500 13px var(--mono); color: var(--faint); }
 .shot.small .shot-f { aspect-ratio: 16 / 8; }
+.play-frame { display: block; width: 100%; height: clamp(420px, 72svh, 900px); border: 1px solid var(--line); border-radius: 8px; background: #101216; }
+.play-panel { margin-top: 28px; scroll-margin-top: 84px; }
+.play-frame:fullscreen { width: 100%; height: 100%; border: 0; border-radius: 0; }
+.play-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; font-size: 14px; }
+.play-tools span { color: var(--body); margin-right: auto; }
+.play-tools a { color: var(--c); padding: 10px 0; }
+@media (max-width: 640px) {
+  .play-frame { height: min(65svh, 74vw); }
+  .play-tools span { width: 100%; }
+  .cbtns:has([data-play-game]) .cbtn { padding: 0 10px; font-size: 13px; }
+}
 .main-shot { padding: 34px 0 0; }
 
 /* ---- body: a list of chapters on the left, the chapters on the right ---- */
@@ -198,7 +209,7 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
 <script src="components/icons.js"></script>
 <script src="components/projects.js?v=draft1"></script>
 <script src="components/figures.js"></script>
-<script src="components/cases.js?v=draft1"></script>
+<script src="components/cases.js?v=play2"></script>
 <script src="components/site.js?v=shaw2"></script>
 <script src="components/motion.js"></script>
 <script src="components/fx.js"></script>
@@ -330,11 +341,24 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
       <p class="lede" data-reveal data-reveal-once data-reveal-delay="220"></p>
       <div class="crow" data-reveal data-reveal-once data-reveal-delay="300">
         <div class="ctags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
-        <div class="cbtns">${det.links.map(([l, h]) => `<a class="cbtn" href="${esc(h)}">${esc(l)}</a>`).join("")}<button class="cbtn" type="button" data-copy-link>复制链接</button></div>
+        <div class="cbtns">
+          ${c?.playUrl ? `<button class="cbtn" type="button" data-play-game aria-controls="play-panel" aria-expanded="false">在线试玩</button>
+          <button class="cbtn" type="button" data-full-game>全屏游玩</button>` : ""}
+          ${det.links.map(([l, h]) => `<a class="cbtn" href="${esc(h)}">${esc(l)}</a>`).join("")}
+          <button class="cbtn" type="button" data-copy-link>复制链接</button>
+        </div>
       </div>
       <dl class="facts" data-reveal-children data-reveal-once data-reveal-step="70">${det.facts.map(([k, v]) => `<div class="fact"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
 
     body.innerHTML = `
+      ${c?.playUrl ? `<div class="play-panel" id="play-panel" hidden>
+        <div class="play-tools">
+          <span>${c.playHint ? esc(c.playHint) + ' · ' : ''}Esc 退出全屏</span>
+          <a href="${esc(c.playUrl)}" target="_blank" rel="noopener">独立打开 ↗</a>
+          <button class="cbtn" type="button" data-full-game>全屏游玩</button>
+          <button class="cbtn" type="button" data-stop-game>结束试玩</button>
+        </div>
+      </div>` : ""}
       <div class="main-shot">${c ? shot(det.media, p.id + p.name, false, true) : shot(p.cover ? { src: p.cover, cap: det.media.cap } : det.media, p.id + p.name)}</div>
       <div class="cbody">
         <ol class="toc" aria-label="本页目录">${det.sections.map((s, k) => `${s.group ? `<li class="toc-g">${esc(s.group)}</li>` : ""}<li><button type="button" data-to="c${k + 1}"><i>${two(k + 1)}</i>${esc(s.title)}</button></li>`).join("")}</ol>
@@ -371,6 +395,42 @@ ol.alist li::before { counter-increment: n; content: counter(n) "."; }
     if (to) document.getElementById(to.dataset.to).scrollIntoView({ behavior: smooth });
     else if (ang) { cur.d = ang.dataset.d; history.replaceState(null, "", "#" + cur.p.id + "@" + cur.d); paintAngle(true); }
     else if (top) { e.preventDefault(); scrollTo({ top: 0, behavior: smooth }); }
+    const play = e.target.closest("[data-play-game], [data-full-game], [data-stop-game]");
+    if (play) {
+      const panel = body.querySelector(".play-panel");
+      const opener = head.querySelector("[data-play-game]");
+      let frame = panel.querySelector("iframe");
+      if (play.hasAttribute("data-stop-game")) {
+        frame?.remove();
+        panel.hidden = true;
+        opener.setAttribute("aria-expanded", "false");
+        opener.focus();
+        return;
+      }
+      const full = play.hasAttribute("data-full-game");
+      const link = panel.querySelector("a");
+      if (full && !document.fullscreenEnabled) {
+        link.click();
+        return;
+      }
+      if (!frame) {
+        frame = document.createElement("iframe");
+        frame.className = "play-frame";
+        frame.title = head.querySelector("h1").textContent + "在线试玩";
+        frame.allowFullscreen = true;
+        frame.src = link.href;
+        panel.prepend(frame);
+        panel.hidden = false;
+        opener.setAttribute("aria-expanded", "true");
+      }
+      panel.scrollIntoView({ block: "start", behavior: "instant" });
+      frame.focus({ preventScroll: true });
+      if (full) frame.requestFullscreen().catch(() => {
+        link.textContent = "无法全屏，点此独立打开 ↗";
+        link.focus();
+      });
+      return;
+    }
     const cp = e.target.closest("[data-copy-link]");
     if (cp) {
       const done = (ok) => { cp.textContent = ok ? "已复制 ✓" : "复制失败，请手动复制地址栏"; clearTimeout(cp._t); cp._t = setTimeout(() => { cp.textContent = "复制链接"; }, 2000); };
